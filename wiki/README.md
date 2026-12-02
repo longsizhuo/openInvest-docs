@@ -80,6 +80,8 @@ documents:
 | 22 | [配置参考](22-configuration.md) | LLM provider `.env` 契约 + ADR-017 runtime overrides 全表（从 README 迁入）|
 | 23 | [模拟账户 autopilot](23-paper-autopilot.md) | opt-in 执行层：独立 INVEST_HOME 里按确定性规则成交当日裁决，对照「人执行」|
 | 24 | [盈透实盘 autopilot](24-ibkr-autopilot.md) | opt-in **真单**执行层：LLM 每周选美股标的、委员会每天定买卖、代码硬闸兜底，按券商成交记账 |
+| — | [通知投递策略](notification-delivery-policy.md) | 邮件与通知发送预算、去重及防刷屏边界 |
+| — | [线上事故闭环](operational-incident-closure.md) | 历史异常事件核验与证据链闭环规范 |
 
 ## 架构决策记录 (ADR)
 
@@ -98,6 +100,10 @@ documents:
 | [009](adr/009-no-ta-style-analyst-agents.md) | 否决 TradingAgents 式分析师 subagent（test_ta 实验，预注册 Gate 0/3） | ✅ 已采纳 |
 | [025](adr/025-price-sentinel.md) | 价格异动哨兵：10min vs 日ATR% 垂直线检测，先报警邮件后触发委员会 | ✅ 已采纳 |
 | [026](adr/026-pure-calculation-layer.md) | 决策核心三层纯度契约：calc 计算层 + 输入完备 + 全量留痕 | ✅ 已采纳 |
+| [027](adr/027-ledger-activity-types.md) | 账本活动类型规范化 | ✅ 已采纳 |
+| [028](adr/028-evidence-integrity-and-decision-objective.md) | 证据完整性与决策目标分离 | ✅ 已采纳 |
+| [029](adr/029-ledger-observations-and-execution-evidence.md) | 账本观测与执行证据绑定 | ✅ 已采纳 |
+| [030](adr/030-market-risk-and-input-authority.md) | 市场风险与输入权威边界 | ✅ 已采纳 |
 
 ---
 
