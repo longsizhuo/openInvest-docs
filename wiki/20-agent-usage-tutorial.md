@@ -18,42 +18,64 @@ documents:
 > openInvest 是给 AI agent 用的投资 runtime（[issue #133](https://github.com/longsizhuo/openInvest/issues/133)）：
 > 你的 agent 负责对话和记忆，openInvest 负责投资决策。下面按最常见路径展开。
 
-## 1. 安装（以 Claude Code 为例；其他 agent 见第 5 节）
+## 1. 连接托管 MCP（推荐，1 分钟零配置）
+
+无需本地安装 Python、`uv` 或配置 LLM API Key。添加官方 **Streamable HTTP** 端点并用 Google / GitHub 完成 OAuth 登录即可在多端共享个人账本：
+
+```text
+https://openinvest.involutionhell.com/mcp
+```
+
+**常用客户端接入命令：**
+
+```bash
+# Claude Code（添加后执行 /mcp 完成 OAuth 登录）
+claude mcp add --transport http openinvest https://openinvest.involutionhell.com/mcp
+
+# Codex（按浏览器提示完成 OAuth 授权）
+codex mcp add openinvest --url https://openinvest.involutionhell.com/mcp
+```
+
+Cursor / 通用 Streamable HTTP 客户端配置：
+
+```json
+{
+  "mcpServers": {
+    "openinvest": {
+      "url": "https://openinvest.involutionhell.com/mcp"
+    }
+  }
+}
+```
+
+也可以直接打开 [连接 MCP](https://openinvest.involutionhell.com/connect/) 完成 OAuth 登录并查看 ChatGPT、Hermes 等完整配置（详见[托管 MCP 接入教程](https://openinvest.involutionhell.com/docs/zh/hosted-mcp)）。
+
+<details>
+<summary>进阶：本地插件或自托管 stdio MCP（需要完全离线部署时使用）</summary>
 
 ```
 /plugin marketplace add longsizhuo/openInvest
 /plugin install invest@openinvest
 ```
 
-装完得到三样东西，全部零配置：
-
-| 组件 | 作用 |
-|---|---|
-| **MCP server**（自动注册） | agent 能调什么：status / live_prices / decisions / explain_decision / record_execution / buy / sell / run_committee … |
-| **invest skill** | agent 怎么编排委员会（Coordinator 协议、决策纪律） |
-| **invest-setup skill** | 首次 3 问 onboarding |
-
-后端从 PyPI 分发（[`openinvest`](https://pypi.org/project/openinvest/)）：首次调用时 `uvx` 自动拉包（只需要 `uv`），数据放 `~/openInvest`（memory/ db/ .env）。后端版本固定在 `run.sh` 里、随插件发版更新，更新插件即更新后端。
-**首次 MCP 连接可能超时**（在等 PyPI 下载）——重试一次即可，之后 uvx 走缓存秒连。
-
-不用 plugin 也可以只挂 MCP：
+或直接挂本地 stdio MCP（依赖 `uv`，数据放在 `~/openInvest`）：
 
 ```bash
 claude mcp add openinvest -e INVEST_HOME=~/openInvest -- uvx openinvest-mcp
 ```
 
+</details>
+
 ## 2. 初始化
 
-对 Claude 说 **"set up invest" / 帮我初始化 invest** —— 3 个问题（称呼、风险偏好、
-当前持仓）写入配置；API key 不在对话里给，用户自己写进 `~/openInvest/.env`。持仓多的话直接甩券商截图，
-agent 自己 OCR 后走 `import`。
+连上托管 MCP 后，直接对你的 Agent 说：
+**"检查 openInvest 的初始化状态；如果需要新建账本，请先问我使用什么基准币种。"**
+Agent 确认基准币种后即可建立账本；风险偏好、关注标的与持仓可以随时补充（持仓多的话可直接发券商截图让 Agent 整理导入）。
 
-没配 key（持仓只录了现金）或解析失败时，**用系统前就持有的仓位**逐只补录：
-`buy --existing-position`（MCP：独立工具 `record_existing_position`）——不扣现金，
-history 记 `funding_source: external_funding`、`source: skill_cli:existing_position`
-（MCP 是 `mcp:existing_position`）。普通 `buy` 是新买入，会从现金里扣。先跑 `status`，
-它已列出的 symbol 不要再补（会重复计数）。老版本 MCP server 没有这个工具，会回
-`Unknown tool: record_existing_position`——别退回用 `buy`（会扣现金），改用 CLI 或升级。
+**用系统前就持有的仓位**请使用独立工具 `record_existing_position`（CLI：`buy --existing-position`）逐只补录——不扣现金，
+history 记 `funding_source: external_funding`、`source: mcp:existing_position`
+（CLI 是 `skill_cli:existing_position`）。普通 `buy` 是新买入，会从现金里扣。先跑 `status`，
+它已列出的 symbol 不要再补（会重复计数）。
 
 ## 3. 日常使用（自然语言即可，agent 自己选工具）
 
