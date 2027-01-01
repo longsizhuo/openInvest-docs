@@ -61,7 +61,7 @@ Cursor / 通用 Streamable HTTP 客户端配置：
 或直接挂本地 stdio MCP（依赖 `uv`，数据放在 `~/openInvest`）：
 
 ```bash
-claude mcp add openinvest -e INVEST_HOME=~/openInvest -- uvx openinvest-mcp
+claude mcp add --env INVEST_HOME="$HOME/openInvest" --transport stdio openinvest -- uvx --from openinvest openinvest-mcp
 ```
 
 </details>
@@ -117,7 +117,7 @@ agent → record_execution("2026-07-02/AAPL", rejected, reason="现金留给房�
 > 接入原则见 [#133](https://github.com/longsizhuo/openInvest/issues/133)：openInvest
 > 是 agent 的投资 runtime，MCP 是第一接口；对话/记忆/通知渠道由宿主 agent 自己负责。
 
-- **Codex**：`codex plugin marketplace add longsizhuo/openInvest` 后 `codex plugin add invest@openinvest`（同一套 skill；MCP 工具再跑 `codex mcp add openinvest --env INVEST_HOME=$HOME/openInvest -- uvx openinvest-mcp`，见 [plugin/README](../../plugin/README.md)）
+- **Codex**：`codex plugin marketplace add longsizhuo/openInvest` 后 `codex plugin add invest@openinvest`。已有连接时请保留原配置。如需新增本地 MCP 连接，运行 `codex mcp add openinvest --env INVEST_HOME="$HOME/openInvest" -- uvx --from openinvest openinvest-mcp`。详见[插件说明](https://github.com/longsizhuo/openInvest/blob/main/plugin/README.md)。
 - **Gemini / Cursor / 任意脚本**：CLI Direct 路径——`run.sh run_committee SYM` 一键
   拿 verdict（需 DEEPSEEK_API_KEY）；全部子命令见 [SKILL.md](../../skills/invest/SKILL.md)
 - **任意 MCP client**：stdio server 是标准 MCP，不挑 client
@@ -173,15 +173,19 @@ skill，看到与持仓相关的新闻时用 `ingest_event` 喂进事件账本�
 
 ### OpenClaw
 
-一键装（已发布 ClawHub bundle-plugin，2026-07-16 在 openclaw 2026.6.11 实测
-skills + MCP 双注册、`plugins doctor` 零问题）：
+从 ClawHub 安装包含技能和托管 MCP 配置的插件包时，请保留发布者前缀
+`@longsizhuo/`。省略前缀可能选中同名的独立技能，导致插件安装失败。
 
 ```bash
-openclaw plugins install clawhub:openinvest
+openclaw plugins install clawhub:@longsizhuo/openinvest
 ```
 
-MCP 后端也可以声明式手动接（bundle 未生效或想显式控制 uvx 参数时，
-`~/.openclaw/openclaw.json`，JSON5）：
+安装时请核对发布者、版本和[所需权限](https://docs.openclaw.ai/cli/plugins/install)，再决定是否授权。
+如果当前版本不支持[发布者前缀](https://docs.openclaw.ai/clawhub/how-it-works)，可以升级 OpenClaw。
+
+仅使用本地账本时，可以[手动配置 MCP](https://docs.openclaw.ai/cli/mcp/registry)。
+请先检查已有连接。以下是 `~/.openclaw/openclaw.json` 的 JSON5 示例。
+仅在需要新增服务时合并配置，保留已有服务和账本路径。
 
 ```json5
 {
