@@ -449,8 +449,10 @@ CLI（`openinvest`）设了 `INVEST_API_BASE` 时，子命令经
 REST 之外的第三个 adapter（CLI / REST / MCP 同吃 service 层，零业务逻辑）：
 
 ```bash
-claude mcp add openinvest -e INVEST_HOME=<数据目录> -- uvx openinvest-mcp
+claude mcp add --env INVEST_HOME="$HOME/openInvest" --transport stdio openinvest -- uvx --from openinvest openinvest-mcp
 ```
+
+如有多个账本，请将示例中的 `$HOME/openInvest` 换成要连接的数据目录，保留已有服务的配置。
 
 - **transport 两种**：
   - **stdio（默认）**：MCP client 按 session spawn 子进程，无端口无 daemon
